@@ -1,9 +1,9 @@
 const robot = require("robotjs");
 
 (async function () {
-    await new Promise(resolve => setTimeout(resolve, 30000)); // Initial delay
+    await new Promise(resolve => setTimeout(resolve, 29000)); // Initial delay
 
-    const interval = 30000; // Run slightly under 30 seconds
+    const interval = 29000; // Run slightly under 30 seconds
     let angle = 0;
 
     setInterval(() => {
