@@ -1,7 +1,6 @@
 const robot = require("robotjs");
 
 (async function () {
-    console.log("In");
     await new Promise(resolve => setTimeout(resolve, 29000)); // Initial delay
 
     const interval = 29000; // Run slightly under 30 seconds
