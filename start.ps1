@@ -1,2 +1,2 @@
-npx pm2 start script.js
+node .\watcher.js
 Read-Host -Prompt "Press any key to continue"
