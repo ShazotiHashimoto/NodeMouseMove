@@ -1,8 +1,8 @@
 # NodeMouseMove
 
 ## Install
-1. `npm install forever -g`
-2. `npm install`
+1. `npm install`
+2. For newer python you will need to run  `python -m pip install setuptools`
 
 
 ### To Start

@@ -1,20 +1,29 @@
-const robot = require("robotjs");
+const robot = require('robotjs');
 
-(async function () {
-    await new Promise(resolve => setTimeout(resolve, 29000)); // Initial delay
+(async () => {
+  const idleModule = await import('node-desktop-idle-v2');
+  const { desktopIdle } = idleModule;
 
-    const interval = 29000; // Run slightly under 30 seconds
-    let angle = 0;
+  const getIdleTime = desktopIdle.getIdleTime;
 
-    setInterval(() => {
-        const pos = robot.getMousePos();
-        const radius = 5;
+  const interval = 30000; // run every 30 seconds
+  const radius = 5;
+  let angle = 0;
 
-        // Calculate new small circular position
-        const x = pos.x + Math.cos(angle) * radius;
-        const y = pos.y + Math.sin(angle) * radius;
+  setInterval(() => {
+    const idleTime = getIdleTime();
 
-        robot.moveMouseSmooth(x, y);
-        angle += Math.PI / 4; // Slightly rotate each time
-    }, interval);
+    if (idleTime >= 20) {  // only move if idle for at least 20 seconds
+      const center = robot.getMousePos();
+      const x = center.x + Math.cos(angle) * radius;
+      const y = center.y + Math.sin(angle) * radius;
+
+      robot.moveMouseSmooth(x, y);
+      angle += Math.PI / 4;
+
+      //console.log(`🟢 System idle (${idleTime}s) — automation resumed.`);
+    } else {
+      //console.log(`🛑 User active (${idleTime}s idle) — skipping.`);
+    }
+  }, interval);
 })();
