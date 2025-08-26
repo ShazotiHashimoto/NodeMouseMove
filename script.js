@@ -1,29 +1,67 @@
+const { execSync } = require('child_process');
+const os = require('os');
 const robot = require('robotjs');
 
-(async () => {
-  const idleModule = await import('node-desktop-idle-v2');
-  const { desktopIdle } = idleModule;
-
-  const getIdleTime = desktopIdle.getIdleTime;
-
-  const interval = 30000; // run every 30 seconds
-  const radius = 5;
-  let angle = 0;
-
-  setInterval(() => {
-    const idleTime = getIdleTime();
-
-    if (idleTime >= 20) {  // only move if idle for at least 20 seconds
-      const center = robot.getMousePos();
-      const x = center.x + Math.cos(angle) * radius;
-      const y = center.y + Math.sin(angle) * radius;
-
-      robot.moveMouseSmooth(x, y);
-      angle += Math.PI / 4;
-
-      //console.log(`🟢 System idle (${idleTime}s) — automation resumed.`);
+function getIdleTime() {
+  try {
+    if (process.platform === 'darwin') {
+      // macOS: HIDIdleTime in nanoseconds
+      const output = execSync(
+        `ioreg -c IOHIDSystem | awk '/HIDIdleTime/ {print $NF; exit}'`,
+        { encoding: 'utf8' }
+      );
+      return Math.floor(parseInt(output.trim(), 10) / 1e9); // → seconds
+    } else if (process.platform === 'win32') {
+      // Windows: query via PowerShell + user32.dll
+      const script = `
+        Add-Type @"
+        using System;
+        using System.Runtime.InteropServices;
+        public static class IdleTime {
+          [DllImport("user32.dll")]
+          static extern bool GetLastInputInfo(ref LASTINPUTINFO plii);
+          struct LASTINPUTINFO { public uint cbSize; public uint dwTime; }
+          public static uint GetIdleTime() {
+            LASTINPUTINFO lii = new LASTINPUTINFO();
+            lii.cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf(lii);
+            GetLastInputInfo(ref lii);
+            return ((uint)Environment.TickCount - lii.dwTime) / 1000;
+          }
+        }
+"@ -Name "WinIdle" -Namespace "Sys";
+        [Sys.WinIdle]::GetIdleTime()
+      `;
+      const output = execSync(`powershell -command "${script}"`, { encoding: 'utf8' });
+      return parseInt(output.trim(), 10);
+    } else if (process.platform === 'linux') {
+      // Linux: xprintidle → ms
+      const output = execSync('xprintidle', { encoding: 'utf8' });
+      return Math.floor(parseInt(output.trim(), 10) / 1000);
     } else {
-      //console.log(`🛑 User active (${idleTime}s idle) — skipping.`);
+      return 0; // unsupported OS
     }
-  }, interval);
-})();
+  } catch (err) {
+    return 0;
+  }
+}
+
+const interval = 30000; // every 30 seconds
+const radius = 5;
+let angle = 0;
+
+setInterval(() => {
+  const idleTime = getIdleTime();
+
+  if (idleTime >= 20) { // only move if idle for at least 20s
+    const center = robot.getMousePos();
+    const x = center.x + Math.cos(angle) * radius;
+    const y = center.y + Math.sin(angle) * radius;
+
+    robot.moveMouseSmooth(x, y);
+    angle += Math.PI / 4;
+
+    //console.log(`🟢 Idle ${idleTime}s — moved mouse.`);
+  } else {
+    //console.log(`🛑 Active (idle ${idleTime}s) — skipped.`);
+  }
+}, interval);
