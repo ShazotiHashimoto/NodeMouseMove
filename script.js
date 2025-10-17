@@ -45,7 +45,7 @@ function getIdleTime() {
   }
 }
 
-const interval = 30000; // every 30 seconds
+const interval = 59000; // every 59 seconds
 const radius = 5;
 let angle = 0;
 
