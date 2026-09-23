@@ -1,5 +1,6 @@
 # NodeMouseMove
 
+
 ## Install
 1. `npm install`
 2. For newer python you will need to run  `python -m pip install setuptools`
@@ -15,3 +16,5 @@
 ### To Stop
 1. `npx forever stop(0)`
 
+## NODE Version
+Working on <= 24
