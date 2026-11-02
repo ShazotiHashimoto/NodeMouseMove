@@ -7,14 +7,20 @@
 
 
 ### To Start
-1. `npx forever start script.js`
+1. `node script.js`
 
+### To Start using tmux
+1. `tmux`
+2. `node script.js`
+3. Press Control B then D to move tmux in background
 
-### List of active forever processes
-1. `npx forever list`
 
 ### To Stop
-1. `npx forever stop(0)`
+1. `quit the terminal`
+
+### To Stop using tmux
+1. `tmux attach`
+2. Control C or `exit` to quit tmux
 
 ## NODE Version
 Working on <= 24
